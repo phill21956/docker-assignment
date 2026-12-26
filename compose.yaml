@@ -1,0 +1,34 @@
+
+services:
+
+  app:
+    build: .
+    container_name: lovecalc
+    ports:
+      - "5000:5000"
+    environment:
+      DATABASE_URL: postgresql+psycopg2://love_user:love_password@db:5432/love_db
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    container_name: love-postgres-db
+    environment:
+      POSTGRES_DB: love_db
+      POSTGRES_USER: love_user
+      POSTGRES_PASSWORD: love_password
+    volumes:
+      - love-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U love_user -d love_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  love-postgres-data:
+    name: love-postgres-data
